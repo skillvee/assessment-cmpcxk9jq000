@@ -1,0 +1,24 @@
+// Prisma schema for Auction Policy Engine
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CategoryPolicy {
+  id              String   @id @default(uuid())
+  categoryName    String   @unique
+  baseFloorPrice  Float    // Fixed floor currently in use
+  relevanceWeight Float    @default(1.0)
+  minFillRate     Float    @default(0.15) // Guardrail against starving categories
+  updatedAt       DateTime @updatedAt
+}
+
+model AuctionEvent {
+  id            String   @id @default(uuid())
+  timestamp     DateTime @default(now())
+  categoryId    String
+  winningBid    Float
+  relevanceScore Float
+  floorPrice    Float
+  outcome       String   // 'win', 'floor_rejected', 'relevance_filtered'
+}
